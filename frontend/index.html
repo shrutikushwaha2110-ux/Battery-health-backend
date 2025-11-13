@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battery Health Monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .user-name {
+            color: var(--text-secondary);
+        }
+
+        .btn-logout {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background-color: #dc2626;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* AUTH PAGES */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 2rem;
+        }
+
+        .auth-box {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group.error input {
+            border-color: var(--danger);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-creds {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .demo-creds strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        /* DASHBOARD */
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+        }
+
+        /* CELL SELECTOR */
+        .cell-selector {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .cell-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background-color: transparent;
+            color: var(--text-secondary);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .cell-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .cell-btn.active {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .add-cell-input {
+            padding: 0.5rem;
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            width: 120px;
+        }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .stat-content h3 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #86efac;
+        }
+
+        .badge-danger {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        /* CHARTS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-controls select {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        /* ANOMALIES */
+        .anomalies-section {
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .anomalies-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .anomaly-item {
+            background-color: var(--primary);
+            border-left: 3px solid var(--danger);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.25rem;
+        }
+
+        .anomaly-time {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .anomaly-message {
+            color: var(--text-primary);
+        }
+
+        .no-anomalies {
+            background-color: var(--primary);
+            border-left: 3px solid var(--success);
+            padding: 1rem;
+            border-radius: 0.25rem;
+            color: #86efac;
+        }
+
+        /* LOADING */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        /* HIDDEN */
+        .hidden {
+            display: none;
+        }
+
+        /* ALERT */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #86efac;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .user-info {
+                width: 100%;
+                justify-content: flex-end;
+                gap: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .cell-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .add-cell-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header id="header" class="hidden">
+        <div class="header-content">
+            <div class="header-left">
+                <span class="logo">🔋</span>
+                <span class="brand-name">Battery Monitor</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name">Welcome, <strong id="username"></strong></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="auth-logo">🔋</div>
+                <div class="auth-title">Battery Monitor</div>
+                <div class="auth-subtitle">Sign in to your account</div>
+            </div>
+
+            <div id="login-alert" class="alert alert-error"></div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+            </form>
+
+            <div class="auth-link">
+                Don't have an account? <a href="#" onclick="showRegister()">Register here</a>
+            </div>
+
+            <div class="demo-creds">
+                <strong>Demo Credentials:</strong>
+                Username: <code>admin</code><br>
+                Password: <code>admin@2025</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER PAGE -->
+    <div id="register-page" class="auth-container hidden">
+        <div class="auth-box">
+            <div class="auth-header">
+                <div class="auth-logo">🔋</div>
+                <div class="auth-title">Battery Monitor</div>
+                <div class="auth-subtitle">Create a new account</div>
+            </div>
+
+            <div id="register-alert" class="alert alert-error"></div>
+
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input type="text" id="register-username" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" placeholder="Enter password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-confirm">Confirm Password</label>
+                    <input type="password" id="register-confirm" placeholder="Confirm password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Role</label>
+                    <select id="register-role">
+                        <option value="operator">Operator</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" id="register-btn">Create Account</button>
+            </form>
+
+            <div class="auth-link">
+                Already have an account? <a href="#" onclick="showLogin()">Sign in here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page" class="dashboard">
+        <div class="container">
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h1 class="page-title">Battery Health Dashboard</h1>
+                        <p class="page-subtitle">Real-time monitoring and analysis</p>
+                    </div>
+                    <button class="btn-primary" onclick="refreshData()" style="width: auto; margin: 0;">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- CELL SELECTOR -->
+            <div class="cell-selector" id="cell-selector">
+                <span style="margin-right: 1rem; font-weight: 500;">Select Cell:</span>
+            </div>
+
+            <!-- STATS -->
+            <div id="loading-stats" class="loading-container" style="display: none;">
+                <span class="spinner"></span>
+            </div>
+
+            <div id="stats-container" class="stats-grid"></div>
+
+            <!-- CHARTS -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <span class="chart-title">Voltage Trend</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="voltage-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <span class="chart-title">Temperature Trend</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="temperature-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">Voltage Statistics</span>
+                    <div class="chart-controls">
+                        <select id="interval-select" onchange="changeInterval()">
+                            <option value="minute">Minute</option>
+                            <option value="hour">Hour</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stats-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">🔴 LIVE Real-Time Data</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="live-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- ANOMALIES -->
+            <div class="anomalies-section" id="anomalies-section"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4000';
+        let charts = {};
+        let selectedCell = 'CELL001';
+        let cells = ['CELL001', 'CELL002'];
+        let autoRefreshInterval;
+        let liveData = [];
+        let liveTimestamps = [];
+        const MAX_LIVE_POINTS = 20;
+
+        // UTILITY FUNCTIONS
+        function showAlert(elementId, message, type = 'error') {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.className = `alert show alert-${type}`;
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function setToken(token) {
+            localStorage.setItem('token', token);
+        }
+
+        function getUser() {
+            return JSON.parse(localStorage.getItem('user') || '{}');
+        }
+
+        function setUser(user) {
+            localStorage.setItem('user', JSON.stringify(user));
+        }
+
+        function decodeToken(token) {
+            try {
+                const payload = token.split('.')[1];
+                return JSON.parse(atob(payload));
+            } catch {
+                return null;
+            }
+        }
+
+        // AUTH FUNCTIONS
+        function showLogin() {
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('register-page').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('register-page').classList.remove('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+
+            try {
+                const response = await axios.post(`${API_BASE}/api/auth/login`, {
+                    username,
+                    password
+                });
+
+                const token = response.data.token;
+                const decoded = decodeToken(token);
+                const user = {
+                    id: decoded.id,
+                    username: decoded.username,
+                    role: decoded.role
+                };
+
+                setToken(token);
+                setUser(user);
+                showDashboard();
+            } catch (err) {
+                showAlert('login-alert', err.response?.data?.message || 'Login failed');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+            const role = document.getElementById('register-role').value;
+            const btn = document.getElementById('register-btn');
+
+            if (password !== confirm) {
+                showAlert('register-alert', 'Passwords do not match');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            try {
+                const response = await axios.post(`${API_BASE}/api/auth/register`, {
+                    username,
+                    password,
+                    role
+                });
+
+                const token = response.data.token;
+                const decoded = decodeToken(token);
+                const user = {
+                    id: decoded.id,
+                    username: decoded.username,
+                    role: decoded.role
+                };
+
+                setToken(token);
+                setUser(user);
+                showDashboard();
+            } catch (err) {
+                showAlert('register-alert', err.response?.data?.message || 'Registration failed');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('dashboard-page').classList.remove('active');
+            document.getElementById('header').classList.add('hidden');
+            showLogin();
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+        }
+
+        // DASHBOARD FUNCTIONS
+        function showDashboard() {
+            const user = getUser();
+            document.getElementById('username').textContent = user.username;
+            document.getElementById('header').classList.remove('hidden');
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('register-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.add('active');
+            initDashboard();
+        }
+
+        function initDashboard() {
+            renderCellSelector();
+            refreshData();
+            // Auto refresh every 5 seconds
+            autoRefreshInterval = setInterval(refreshData, 5000);
+        }
+
+        function renderCellSelector() {
+            const selector = document.getElementById('cell-selector');
+            selector.innerHTML = '<span style="margin-right: 1rem; font-weight: 500;">Select Cell:</span>';
+            
+            cells.forEach(cell => {
+                const btn = document.createElement('button');
+                btn.className = `cell-btn ${cell === selectedCell ? 'active' : ''}`;
+                btn.textContent = cell;
+                btn.onclick = () => selectCell(cell);
+                selector.appendChild(btn);
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'cell-btn';
+            addBtn.textContent = '+ Add';
+            addBtn.onclick = addNewCell;
+            selector.appendChild(addBtn);
+        }
+
+        function selectCell(cell) {
+            selectedCell = cell;
+            renderCellSelector();
+            refreshData();
+        }
+
+        function addNewCell() {
+            const newCell = prompt('Enter cell ID (e.g., CELL003):');
+            if (newCell && !cells.includes(newCell)) {
+                cells.push(newCell);
+                selectedCell = newCell;
+                renderCellSelector();
+                refreshData();
+            }
+        }
+
+        function changeInterval() {
+            const interval = document.getElementById('interval-select').value;
+            fetchTrends(interval);
+        }
+
+        async function refreshData() {
+            await Promise.all([
+                fetchTelemetry(),
+                fetchTrends('minute'),
+                fetchAnomalies()
+            ]);
+        }
+
+        async function fetchTelemetry() {
+            try {
+                const token = getToken();
+                const response = await axios.get(
+                    `${API_BASE}/api/telemetry/cell/${selectedCell}?limit=50`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+
+                const data = response.data.data[0];
+                if (data) {
+                    renderStats(data);
+                    
+                    // Add to live data
+                    const now = new Date().toLocaleTimeString();
+                    liveData.push(data.voltage || 0);
+                    liveTimestamps.push(now);
+                    
+                    // Keep only last 20 points
+                    if (liveData.length > MAX_LIVE_POINTS) {
+                        liveData.shift();
+                        liveTimestamps.shift();
+                    }
+                    
+                    renderLiveChart();
+                }
+            } catch (err) {
+                console.error('Failed to fetch telemetry:', err);
+            }
+        }
+
+        async function fetchTrends(interval = 'minute') {
+            try {
+                const token = getToken();
+                const response = await axios.get(
+                    `${API_BASE}/api/telemetry/trends/${selectedCell}?interval=${interval}`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+
+                const trends = response.data.data;
+                renderCharts(trends);
+            } catch (err) {
+                console.error('Failed to fetch trends:', err);
+            }
+        }
+
+        async function fetchAnomalies() {
+            try {
+                const token = getToken();
+                const response = await axios.get(
+                    `${API_BASE}/api/telemetry/anomalies/${selectedCell}?since=24`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+
+                renderAnomalies(response.data.anomalies || []);
+            } catch (err) {
+                console.error('Failed to fetch anomalies:', err);
+            }
+        }
+
+        function renderStats(data) {
+            const container = document.getElementById('stats-container');
+            const voltage = data.voltage || 0;
+            const temperature = data.temperature || 0;
+            const cycles = data.chargeCycles || 0;
+
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <h3>Voltage</h3>
+                        <div class="stat-value">${voltage.toFixed(2)}V</div>
+                        <span class="badge ${voltage < 2.8 ? 'badge-danger' : 'badge-success'}">
+                            ${voltage < 2.8 ? 'Low Voltage' : 'Normal'}
+                        </span>
+                    </div>
+                    <div class="stat-icon">🔋</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <h3>Temperature</h3>
+                        <div class="stat-value">${temperature.toFixed(1)}°C</div>
+                        <span class="badge ${temperature > 50 ? 'badge-danger' : 'badge-success'}">
+                            ${temperature > 50 ? 'High Temp' : 'Normal'}
+                        </span>
+                    </div>
+                    <div class="stat-icon">🌡️</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <h3>Charge Cycles</h3>
+                        <div class="stat-value">${cycles}</div>
+                        <span class="badge ${cycles > 1000 ? 'badge-warning' : 'badge-success'}">
+                            ${cycles > 1000 ? 'High Cycles' : 'Normal'}
+                        </span>
+                    </div>
+                    <div class="stat-icon">⚡</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <h3>Pack ID</h3>
+                        <div class="stat-value">${data.meta?.packId || 'N/A'}</div>
+                        <span class="badge badge-success">Active</span>
+                    </div>
+                    <div class="stat-icon">📦</div>
+                </div>
+            `;
+        }
+
+        function renderCharts(trends) {
+            if (!trends || trends.length === 0) return;
+
+            const labels = trends.map((_, i) => `T${i}`);
+            const voltages = trends.map(t => t.avgVoltage);
+            const temps = trends.map(t => t.avgTemp);
+            const minVoltages = trends.map(t => t.minVoltage);
+            const maxVoltages = trends.map(t => t.maxVoltage);
+
+            // Voltage Chart
+            if (charts.voltage) charts.voltage.destroy();
+            charts.voltage = new Chart(document.getElementById('voltage-chart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Voltage (V)',
+                        data: voltages,
+                        borderColor: '#000000',
+                        backgroundColor: 'transparent',
+                        borderWidth: 4,
+                        tension: 0.2,
+                        fill: false,
+                        pointRadius: 10,
+                        pointBackgroundColor: '#000000',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 3,
+                        pointHoverRadius: 14
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: { 
+                        legend: { 
+                            display: true,
+                            labels: { 
+                                color: '#000000',
+                                font: { size: 16, weight: 'bold' },
+                                padding: 25
+                            } 
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#000000',
+                            borderWidth: 2,
+                            padding: 15,
+                            titleFont: { size: 15, weight: 'bold' },
+                            bodyFont: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.3)', lineWidth: 1 },
+                            title: { display: true, text: 'Voltage (V)', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        },
+                        x: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.2)', lineWidth: 1 },
+                            title: { display: true, text: 'Time Period', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+
+            // Temperature Chart
+            if (charts.temperature) charts.temperature.destroy();
+            charts.temperature = new Chart(document.getElementById('temperature-chart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Temperature (°C)',
+                        data: temps,
+                        borderColor: '#000000',
+                        backgroundColor: 'transparent',
+                        borderWidth: 4,
+                        tension: 0.2,
+                        fill: false,
+                        pointRadius: 10,
+                        pointBackgroundColor: '#000000',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 3,
+                        pointHoverRadius: 14
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: { 
+                        legend: { 
+                            display: true,
+                            labels: { 
+                                color: '#000000',
+                                font: { size: 16, weight: 'bold' },
+                                padding: 25
+                            } 
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#000000',
+                            borderWidth: 2,
+                            padding: 15,
+                            titleFont: { size: 15, weight: 'bold' },
+                            bodyFont: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.3)', lineWidth: 1 },
+                            title: { display: true, text: 'Temperature (°C)', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        },
+                        x: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.2)', lineWidth: 1 },
+                            title: { display: true, text: 'Time Period', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+
+            // Statistics Chart
+            if (charts.stats) charts.stats.destroy();
+            charts.stats = new Chart(document.getElementById('stats-chart'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Min Voltage',
+                            data: minVoltages,
+                            backgroundColor: '#3b82f6'
+                        },
+                        {
+                            label: 'Max Voltage',
+                            data: maxVoltages,
+                            backgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#e2e8f0' } } },
+                    scales: {
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } },
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
+                    }
+                }
+            });
+        }
+
+        function renderAnomalies(anomalies) {
+            const section = document.getElementById('anomalies-section');
+            
+            if (anomalies.length === 0) {
+                section.innerHTML = '<div class="no-anomalies">✓ No anomalies detected in the last 24 hours</div>';
+                return;
+            }
+
+            let html = '<div class="anomalies-title">⚠️ Recent Anomalies</div>';
+            anomalies.forEach(anomaly => {
+                html += `
+                    <div class="anomaly-item">
+                        <div class="anomaly-time">${new Date(anomaly.timestamp).toLocaleString()}</div>
+                        <div class="anomaly-message">
+                            ${anomaly.anomalies.map(a => `<strong>${a.type}:</strong> ${a.message}`).join('<br>')}
+                        </div>
+                    </div>
+                `;
+            });
+            section.innerHTML = html;
+        }
+
+        function renderLiveChart() {
+            if (liveData.length === 0) return;
+            
+            if (charts.live) charts.live.destroy();
+            charts.live = new Chart(document.getElementById('live-chart'), {
+                type: 'line',
+                data: {
+                    labels: liveTimestamps,
+                    datasets: [{
+                        label: 'Live Voltage (V)',
+                        data: liveData,
+                        borderColor: '#ff0000',
+                        backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                        borderWidth: 4,
+                        tension: 0.2,
+                        fill: true,
+                        pointRadius: 10,
+                        pointBackgroundColor: '#ff0000',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 3,
+                        pointHoverRadius: 14
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 0 },
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: { 
+                        legend: { 
+                            display: true,
+                            labels: { 
+                                color: '#000000',
+                                font: { size: 16, weight: 'bold' },
+                                padding: 25
+                            } 
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                            titleColor: '#ff0000',
+                            bodyColor: '#ffffff',
+                            borderColor: '#ff0000',
+                            borderWidth: 3,
+                            padding: 15,
+                            titleFont: { size: 15, weight: 'bold' },
+                            bodyFont: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.3)', lineWidth: 1 },
+                            title: { display: true, text: 'Voltage (V)', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        },
+                        x: { 
+                            ticks: { color: '#000000', font: { size: 13, weight: 'bold' } }, 
+                            grid: { color: 'rgba(0, 0, 0, 0.2)', lineWidth: 1 },
+                            title: { display: true, text: 'Time (HH:MM:SS)', color: '#000000', font: { size: 14, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // CHECK AUTH ON LOAD
+        window.addEventListener('load', () => {
+            const token = getToken();
+            if (token && decodeToken(token)) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        });
+    </script>
+</body>
+</html>
