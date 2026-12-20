@@ -206,8 +206,7 @@ TEMPERATURE:
    ```
 
 4. **Login**
-   - Username: admin
-   - Password: admin@2025
+   - Register an operator or use your own local account.
 
 5. **View your enhanced dashboard!**
 

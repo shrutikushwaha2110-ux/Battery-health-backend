@@ -302,7 +302,7 @@ EVERY 5 SECONDS:
 3. (New terminal) cd ../frontend
 4. npm start
 5. http://localhost:3000/dashboard
-6. Login with admin/admin@2025
+6. Sign in with your own local account
 7. Enjoy! 🎉
 ```
 

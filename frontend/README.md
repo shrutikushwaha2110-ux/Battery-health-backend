@@ -38,13 +38,9 @@ A professional, modern React-based frontend for monitoring battery health and te
    npm run build
    ```
 
-## 📋 Default Credentials
+## Sign in
 
-Login with these credentials:
-- **Username:** `admin`
-- **Password:** `admin@2025`
-
-Or create a new account from the registration page.
+Use your own local credentials. Or create a new account from the registration page.
 
 ## 🏗️ Project Structure
 
@@ -78,7 +74,7 @@ frontend/
 
 ### 1. **Login**
    - Navigate to `/login`
-   - Enter credentials (admin/admin@2025)
+   - Enter your own local credentials
    - Or register a new account at `/register`
 
 ### 2. **Dashboard**

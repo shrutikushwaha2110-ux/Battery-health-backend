@@ -101,17 +101,7 @@ export const LoginPage = () => {
             </a>
           </p>
 
-          <div className="mt-6 pt-6 border-t border-slate-700">
-            <p className="text-xs text-slate-500 text-center">
-              <strong>Demo Credentials:</strong>
-            </p>
-            <p className="text-xs text-slate-500 text-center">
-              Username: <code className="bg-slate-900 px-2 py-1 rounded">admin</code>
-            </p>
-            <p className="text-xs text-slate-500 text-center">
-              Password: <code className="bg-slate-900 px-2 py-1 rounded">admin@2025</code>
-            </p>
-          </div>
+
         </div>
       </div>
     </div>

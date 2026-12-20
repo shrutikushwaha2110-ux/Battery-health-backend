@@ -7,6 +7,7 @@ const telemetryRoutes = require('./routes/telemetry');
 const winston = require('winston');
 
 dotenv.config();
+require('./config/signingKey')();
 
 const app = express();
 
@@ -33,7 +34,7 @@ const logger = winston.createLogger({
   transports: [new winston.transports.Console()]
 });
 app.use((req, res, next) => {
-  logger.info(`${req.method} ${req.url}`);
+  logger.info(`${req.method} ${req.path}`);
   next();
 });
 

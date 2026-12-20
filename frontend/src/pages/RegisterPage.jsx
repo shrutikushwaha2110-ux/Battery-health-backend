@@ -9,7 +9,6 @@ export const RegisterPage = () => {
     username: '',
     password: '',
     confirmPassword: '',
-    role: 'operator',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -44,8 +43,7 @@ export const RegisterPage = () => {
     try {
       const response = await authAPI.register(
         formData.username,
-        formData.password,
-        formData.role
+        formData.password
       );
       const { token } = response.data;
 
@@ -111,22 +109,6 @@ export const RegisterPage = () => {
               placeholder="Confirm password"
               disabled={loading}
             />
-
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Role
-              </label>
-              <select
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                disabled={loading}
-                className="w-full px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-accent transition-colors"
-              >
-                <option value="operator">Operator</option>
-                <option value="admin">Admin</option>
-              </select>
-            </div>
 
             <Button
               type="submit"

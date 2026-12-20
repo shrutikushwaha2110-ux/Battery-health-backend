@@ -588,11 +588,7 @@
                 Don't have an account? <a href="#" onclick="showRegister()">Register here</a>
             </div>
 
-            <div class="demo-creds">
-                <strong>Demo Credentials:</strong>
-                Username: <code>admin</code><br>
-                Password: <code>admin@2025</code>
-            </div>
+
         </div>
     </div>
 
@@ -619,13 +615,6 @@
                 <div class="form-group">
                     <label for="register-confirm">Confirm Password</label>
                     <input type="password" id="register-confirm" placeholder="Confirm password" required>
-                </div>
-                <div class="form-group">
-                    <label for="register-role">Role</label>
-                    <select id="register-role">
-                        <option value="operator">Operator</option>
-                        <option value="admin">Admin</option>
-                    </select>
                 </div>
                 <button type="submit" class="btn-primary" id="register-btn">Create Account</button>
             </form>
@@ -805,7 +794,6 @@
             const username = document.getElementById('register-username').value;
             const password = document.getElementById('register-password').value;
             const confirm = document.getElementById('register-confirm').value;
-            const role = document.getElementById('register-role').value;
             const btn = document.getElementById('register-btn');
 
             if (password !== confirm) {
@@ -819,8 +807,7 @@
             try {
                 const response = await axios.post(`${API_BASE}/api/auth/register`, {
                     username,
-                    password,
-                    role
+                    password
                 });
 
                 const token = response.data.token;

@@ -19,11 +19,10 @@ api.interceptors.request.use((config) => {
 });
 
 export const authAPI = {
-  register: (username, password, role = 'operator') =>
-    api.post('/api/auth/register', { username, password, role }),
+  register: (username, password) =>
+    api.post('/api/auth/register', { username, password }),
   login: (username, password) =>
     api.post('/api/auth/login', { username, password }),
-  init: () => api.post('/api/auth/init', {}),
 };
 
 export const telemetryAPI = {
